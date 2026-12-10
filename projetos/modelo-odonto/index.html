@@ -430,16 +430,26 @@ const CONFIG = {
   horarios: [['Segunda a sexta', '8h às 19h'], ['Sábado', '8h às 12h']],
 };
 
+// prévia personalizada pelo link: ?c=Nome&nota=5,0&av=44&b=Bairro
+const P = new URLSearchParams(location.search);
+if (P.get('c')) {
+  CONFIG.clinica = P.get('c').slice(0, 60);
+  CONFIG.aviso = `Prévia feita por <a href="https://www.matheusjammal.com">Matheus Jammal</a> para ${CONFIG.clinica.replace(/[<>&"]/g, '')}. Textos, fotos e endereço são ilustrativos. Clique em um item para ver a página dele.`;
+  CONFIG.nota = P.get('nota') || '';
+  CONFIG.avaliacoes = +P.get('av') || 0;
+  if (P.get('b')) { CONFIG.endereco.bairro = P.get('b').slice(0, 40); CONFIG.hero.olho = `${CONFIG.segmento} no ${CONFIG.endereco.bairro} · ${CONFIG.cidade}`; }
+}
+
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const zap = texto => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(texto)}`;
-const saudacao = `Olá! Vim pelo site da ${CONFIG.clinica}`;
+const saudacao = `Olá! Vim pelo site`;
 
 Object.entries({ '--tinta': CONFIG.cores.tinta, '--acento': CONFIG.cores.acento, '--suave': CONFIG.cores.suave, '--fundo': CONFIG.cores.fundo, '--fundo-2': CONFIG.cores.fundo2 })
   .forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
 document.title = `${CONFIG.clinica} · ${CONFIG.segmento} em ${CONFIG.cidade}`;
 $('#demo').innerHTML = CONFIG.aviso; $('#demo').hidden = !CONFIG.aviso;
-$$('[data-inicial]').forEach(e => e.textContent = CONFIG.clinica.replace(/^Cl[ií]nica\s+/i, '')[0]);
+$$('[data-inicial]').forEach(e => e.textContent = CONFIG.clinica.replace(/^(Cl[ií]nica|Dra?\.?)\s+/i, '')[0].toUpperCase());
 $$('[data-clinica]').forEach(e => e.textContent = CONFIG.clinica);
 $$('[data-segmento]').forEach(e => e.textContent = `${CONFIG.segmento} · ${CONFIG.cidade}`);
 $$('[data-zap="geral"]').forEach(e => { e.href = zap(`${saudacao} e gostaria de agendar uma avaliação.`); e.target = '_blank'; e.rel = 'noopener'; });

@@ -420,16 +420,75 @@ const CONFIG = {
   horarios: [['Segunda a sexta', '7h às 20h'], ['Sábado', '8h às 12h']],
 };
 
+// variação por link: ?p=pelvica
+const PRESETS = {
+  pelvica: {
+    hero: { olho: 'Fisioterapia pélvica em Curitiba', titulo: 'Cuidado especializado para a <em>saúde pélvica.</em>', texto: 'Avaliação individual, em ambiente reservado, com um plano explicado etapa por etapa.' },
+    selos: ['Atendimento individual e reservado', 'Plano de tratamento por escrito', 'Horário marcado'],
+    tratamentos: [
+      { id: 'incontinencia', ico: '💧', nome: 'Incontinência urinária', resumo: 'Perda de urina ao tossir, rir ou fazer esforço.',
+        intro: 'Tratamento dos músculos do assoalho pélvico para recuperar o controle da bexiga.',
+        para: ['Perda de urina ao tossir, espirrar ou rir', 'Urgência para urinar', 'Mulheres e homens de todas as idades'],
+        etapas: ['Avaliação do assoalho pélvico', 'Exercícios orientados', 'Técnicas complementares, quando indicadas', 'Orientações para o dia a dia'],
+        tempo: 'Varia conforme o caso. Na avaliação você recebe a estimativa de sessões.' },
+      { id: 'gestacao', ico: '🤰', nome: 'Gestação e preparo para o parto', resumo: 'Acompanhamento durante a gravidez.',
+        intro: 'Acompanhamento na gestação para aliviar desconfortos e preparar o corpo para o parto.',
+        para: ['Dores nas costas e no quadril na gravidez', 'Preparo do assoalho pélvico para o parto', 'Gestantes que querem se sentir mais seguras'],
+        etapas: ['Avaliação e conversa sobre o plano de parto', 'Exercícios e respiração', 'Preparo do assoalho pélvico', 'Orientações para as últimas semanas'],
+        tempo: 'Acompanhamento ao longo da gestação, no ritmo de cada gestante.' },
+      { id: 'pos-parto', ico: '👶', nome: 'Pós-parto', resumo: 'Recuperação do corpo depois do parto.',
+        intro: 'Recuperação do assoalho pélvico e do abdômen depois do parto normal ou da cesárea.',
+        para: ['Diástase abdominal', 'Perda de urina depois do parto', 'Dor na cicatriz ou na relação'],
+        etapas: ['Avaliação do abdômen e do assoalho pélvico', 'Fortalecimento gradual', 'Cuidados com a cicatriz', 'Volta às atividades'],
+        tempo: 'Algumas semanas, com reavaliações ao longo do tratamento.' },
+      { id: 'dor-pelvica', ico: '🌸', nome: 'Dor pélvica e na relação', resumo: 'Dor que atrapalha o dia a dia e a intimidade.',
+        intro: 'Tratamento de dores na região pélvica e de desconforto na relação, com escuta e respeito ao seu tempo.',
+        para: ['Dor na relação sexual', 'Dor pélvica crônica', 'Vaginismo'],
+        etapas: ['Conversa e avaliação', 'Técnicas manuais e de relaxamento', 'Exercícios para fazer em casa', 'Acompanhamento da evolução'],
+        tempo: 'Varia conforme o caso, sempre no seu ritmo.' },
+      { id: 'masculina', ico: '🩺', nome: 'Fisioterapia pélvica masculina', resumo: 'Inclusive depois de cirurgia de próstata.',
+        intro: 'Reabilitação do assoalho pélvico masculino, principalmente depois da cirurgia de próstata.',
+        para: ['Perda de urina depois da prostatectomia', 'Urgência urinária', 'Dor pélvica'],
+        etapas: ['Avaliação com o laudo médico', 'Exercícios do assoalho pélvico', 'Técnicas complementares', 'Orientações para a rotina'],
+        tempo: 'Depende da cirurgia e da resposta de cada paciente.' },
+      { id: 'intestino', ico: '🌿', nome: 'Constipação e disfunções intestinais', resumo: 'Intestino preso e dificuldade para evacuar.',
+        intro: 'Tratamento da musculatura que participa da evacuação, para aliviar o intestino preso e o desconforto.',
+        para: ['Intestino preso', 'Dificuldade ou dor para evacuar', 'Perda de controle intestinal'],
+        etapas: ['Avaliação e conversa sobre a rotina', 'Exercícios e postura para evacuar', 'Técnicas manuais, quando indicadas', 'Acompanhamento'],
+        tempo: 'Geralmente algumas semanas.' },
+    ],
+    faq: [
+      ['Quanto custa?', 'O valor depende do plano definido na avaliação. Você recebe tudo antes de começar.'],
+      ['Preciso de pedido médico?', 'Não é obrigatório para a avaliação. Se você tiver exames ou laudos, traga na primeira consulta.'],
+      ['Como é a avaliação?', 'Começa com uma conversa. Qualquer exame é explicado antes e só é feito com o seu consentimento.'],
+      ['Atendem convênio?', 'Informe o seu convênio pelo WhatsApp e a recepção confirma. Também emitimos recibo para reembolso.'],
+      ['Atendem homens?', 'Sim, também fazemos fisioterapia pélvica masculina.'],
+    ],
+  },
+};
+const PR = PRESETS[new URLSearchParams(location.search).get('p')];
+if (PR) Object.assign(CONFIG, { hero: PR.hero, selos: PR.selos, tratamentos: PR.tratamentos, faq: PR.faq });
+
+// prévia personalizada pelo link: ?c=Nome&nota=5,0&av=44&b=Bairro
+const P = new URLSearchParams(location.search);
+if (P.get('c')) {
+  CONFIG.clinica = P.get('c').slice(0, 60);
+  CONFIG.aviso = `Prévia feita por <a href="https://www.matheusjammal.com">Matheus Jammal</a> para ${CONFIG.clinica.replace(/[<>&"]/g, '')}. Textos, fotos e endereço são ilustrativos. Clique em um item para ver a página dele.`;
+  CONFIG.nota = P.get('nota') || '';
+  CONFIG.avaliacoes = +P.get('av') || 0;
+  if (P.get('b')) { CONFIG.endereco.bairro = P.get('b').slice(0, 40); CONFIG.hero.olho = `${CONFIG.segmento} no ${CONFIG.endereco.bairro} · ${CONFIG.cidade}`; }
+}
+
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const zap = texto => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(texto)}`;
-const saudacao = `Olá! Vim pelo site da ${CONFIG.clinica}`;
+const saudacao = `Olá! Vim pelo site`;
 
 Object.entries({ '--tinta': CONFIG.cores.tinta, '--acento': CONFIG.cores.acento, '--suave': CONFIG.cores.suave, '--fundo': CONFIG.cores.fundo, '--fundo-2': CONFIG.cores.fundo2 })
   .forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
 document.title = `${CONFIG.clinica} · ${CONFIG.segmento} em ${CONFIG.cidade}`;
 $('#demo').innerHTML = CONFIG.aviso; $('#demo').hidden = !CONFIG.aviso;
-$$('[data-inicial]').forEach(e => e.textContent = CONFIG.clinica.replace(/^Cl[ií]nica\s+/i, '')[0]);
+$$('[data-inicial]').forEach(e => e.textContent = CONFIG.clinica.replace(/^(Cl[ií]nica|Dra?\.?)\s+/i, '')[0].toUpperCase());
 $$('[data-clinica]').forEach(e => e.textContent = CONFIG.clinica);
 $$('[data-segmento]').forEach(e => e.textContent = `${CONFIG.segmento} · ${CONFIG.cidade}`);
 $$('[data-zap="geral"]').forEach(e => { e.href = zap(`${saudacao} e gostaria de agendar uma avaliação.`); e.target = '_blank'; e.rel = 'noopener'; });
